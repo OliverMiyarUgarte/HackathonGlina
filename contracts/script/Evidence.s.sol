@@ -182,13 +182,8 @@ contract Evidence is Script {
                 "M10",
                 "Bruno propoe na segunda oferta (ainda aprovado)"
             );
-            _ok(
-                gestora,
-                address(c.registry),
-                abi.encodeCall(IIdentityRegistry.suspendInvestor, (_p(Personas.BRUNO))),
-                "M11",
-                "Preparo: Gestora revoga a aprovacao de Bruno antes do aceite"
-            );
+            // Bruno's approval is revoked inside blocked(13), right before the accept, so he stays approved
+            // for B10 (the concentration case needs an approved recipient near the limit).
         }
 
         // Last: custody drops to 50% of tEUR supply -> minting halted.
@@ -214,6 +209,15 @@ contract Evidence is Script {
     function blocked(uint256 i) external {
         Ctx memory c = _ctx();
         require(i < _blockedCount(c), "index out of range");
+        if (i == 13) {
+            _ok(
+                Personas.key(Personas.GESTORA),
+                address(c.registry),
+                abi.encodeCall(IIdentityRegistry.suspendInvestor, (_p(Personas.BRUNO))),
+                "M11",
+                "Preparo: Gestora revoga a aprovacao de Bruno antes do aceite"
+            );
+        }
         Blocked memory b = _blocked(c, i);
         _label(b.id, "bloqueada", b.rule, b.description);
         vm.broadcast(b.key);
