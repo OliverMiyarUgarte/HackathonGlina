@@ -1,6 +1,7 @@
 import type { Address } from 'viem';
-import { personas, tokenAddress, NETWORK_LABEL, addressUrl } from '../lib/config';
-import { countryName, fmtDate } from '../lib/format';
+import { ExternalLink, RefreshCw } from 'lucide-react';
+import { personas, tokenAddress, NETWORK_LABEL, addressUrl, type Persona } from '../lib/config';
+import { countryName, fmtDate, shortAddr } from '../lib/format';
 import { investorOf, lockedUntil } from '../lib/reads';
 import { useApp, useRead } from '../state';
 
@@ -12,64 +13,114 @@ export function useInvestorState(address: Address | undefined) {
   }, [address]);
 }
 
-/** One-line on-chain state: aprovada / suspensa / sem cadastro, validity, lock-up, jurisdiction. */
-export function InvestorBadges({ address }: { address: Address }) {
+/** What makes each approved persona interesting, when the registry alone says "approved". */
+const HINT: Record<string, string> = {
+  Ana: 'caminho feliz',
+  Bruno: 'perto do limite',
+  Fabio: 'jurisdição US',
+  Gestora: 'papéis de gestão',
+  Tesouraria: 'recebe as taxas',
+};
+
+type Tone = 'good' | 'bad' | 'warn' | 'role' | 'idle';
+
+function usePersonaStatus(p: Persona): { tone: Tone; text: string } {
   const { now } = useApp();
-  const { data, error } = useInvestorState(address);
-  if (error && !data) return <span className="badge muted">estado indisponível</span>;
-  if (!data) return <span className="badge muted">carregando…</span>;
-  const expired = data.status === 1 && now > data.validUntil;
+  const { data } = useInvestorState(p.address);
+  if (p.key === 'Gestora') return { tone: 'role', text: HINT.Gestora };
+  if (!data) return { tone: 'idle', text: '…' };
+  if (data.status === 0) return { tone: 'bad', text: 'sem cadastro' };
+  if (data.status === 2) return { tone: 'bad', text: 'aprovação revogada' };
+  if (now > data.validUntil) return { tone: 'bad', text: 'verificação vencida' };
+  if (data.cotaLock > now) return { tone: 'warn', text: 'em carência' };
+  return { tone: p.key === 'Fabio' ? 'warn' : 'good', text: HINT[p.key] ?? 'aprovada' };
+}
+
+function PersonaRow({ p, onPick }: { p: Persona; onPick?: () => void }) {
+  const { persona, setPersona } = useApp();
+  const status = usePersonaStatus(p);
+  const on = persona?.key === p.key;
   return (
-    <span className="badges">
-      {data.status === 0 && <span className="badge bad">sem cadastro</span>}
-      {data.status === 2 && <span className="badge bad">suspensa</span>}
-      {data.status === 1 && !expired && <span className="badge good">aprovada</span>}
-      {expired && <span className="badge bad">verificação vencida em {fmtDate(data.validUntil)}</span>}
-      {data.status !== 0 && <span className="badge">{countryName(data.jurisdiction)}</span>}
-      {data.cotaLock > now && <span className="badge warn">COTA em carência até {fmtDate(data.cotaLock)}</span>}
-      {data.status === 1 && !expired && <span className="badge muted">válida até {fmtDate(data.validUntil)}</span>}
-    </span>
+    <button
+      role="radio"
+      aria-checked={on}
+      aria-label={p.name}
+      className={`persona-row ${on ? 'on' : ''}`}
+      onClick={() => {
+        setPersona(p.key);
+        onPick?.();
+      }}
+      title={p.blurb}
+    >
+      <span className={`dot ${status.tone}`} aria-hidden="true" />
+      <span className="persona-name">{p.name}</span>
+      <span className="persona-hint">{status.text}</span>
+    </button>
   );
 }
 
-export function PersonaBar() {
-  const { persona, setPersona, chainOk } = useApp();
+/** Sidebar list: every demo wallet with its live registry state. */
+export function PersonaList({ onPick }: { onPick?: () => void }) {
   return (
-    <section className="persona-bar" aria-label="Persona ativa">
-      <div className="persona-row">
-        <span className="persona-label">Entrar como</span>
-        <div className="persona-list" role="radiogroup">
-          {personas.map((p) => (
-            <button
-              key={p.key}
-              role="radio"
-              aria-checked={persona?.key === p.key}
-              className={`persona-chip ${persona?.key === p.key ? 'on' : ''}`}
-              onClick={() => setPersona(p.key)}
-              title={p.blurb}
-            >
-              {p.name}
-            </button>
-          ))}
-        </div>
+    <div className="persona-list" role="radiogroup" aria-label="Entrar como">
+      {personas.map((p) => (
+        <PersonaRow key={p.key} p={p} onPick={onPick} />
+      ))}
+    </div>
+  );
+}
+
+/** The active persona above every page: who you are on-chain right now. */
+export function PersonaContext() {
+  const { persona, now, chainOk, refresh } = useApp();
+  const { data } = useInvestorState(persona?.address);
+  if (!persona) return null;
+  const facts: { text: string; tone?: Tone }[] = [];
+  if (data) {
+    const expired = data.status === 1 && now > data.validUntil;
+    if (data.status === 0) facts.push({ text: 'Sem cadastro no registro', tone: 'bad' });
+    if (data.status === 2) facts.push({ text: 'Aprovação revogada', tone: 'bad' });
+    if (expired) facts.push({ text: `Verificação vencida em ${fmtDate(data.validUntil)}`, tone: 'bad' });
+    if (data.status === 1 && !expired) facts.push({ text: `Aprovada até ${fmtDate(data.validUntil)}`, tone: 'good' });
+    if (data.status !== 0) facts.push({ text: countryName(data.jurisdiction) });
+    if (data.cotaLock > now) facts.push({ text: `COTA em carência até ${fmtDate(data.cotaLock)}`, tone: 'warn' });
+  }
+  const url = addressUrl(persona.address);
+  return (
+    <section className="context" aria-label="Persona ativa">
+      <div className="context-who">
+        <span className="context-label">Operando como</span>
+        <strong className="context-name" title={persona.blurb}>
+          {persona.name}
+        </strong>
       </div>
-      {persona && (
-        <div className="persona-state">
-          <strong>{persona.name}</strong>
-          <span className="persona-blurb">{persona.blurb}</span>
-          <InvestorBadges address={persona.address} />
-          <span className="persona-addr mono">
-            {addressUrl(persona.address) ? (
-              <a href={addressUrl(persona.address)!} target="_blank" rel="noreferrer">
-                {persona.address}
-              </a>
-            ) : (
-              persona.address
-            )}
-          </span>
-          <span className={`net ${chainOk === false ? 'down' : ''}`}>{chainOk === false ? `Sem conexão: ${NETWORK_LABEL}` : NETWORK_LABEL}</span>
-        </div>
-      )}
+      <ul className="context-facts">
+        {facts.map((f) => (
+          <li key={f.text}>
+            {f.tone && <span className={`dot ${f.tone}`} aria-hidden="true" />}
+            {f.text}
+          </li>
+        ))}
+        <li className="mono">
+          {url ? (
+            <a href={url} target="_blank" rel="noreferrer" title={persona.address}>
+              {shortAddr(persona.address)} <ExternalLink size={12} strokeWidth={1.5} aria-hidden="true" />
+            </a>
+          ) : (
+            <span title={persona.address}>{shortAddr(persona.address)}</span>
+          )}
+        </li>
+      </ul>
+      <div className="context-net">
+        <span className={`net ${chainOk === false ? 'down' : ''}`}>
+          <span className={`dot ${chainOk === false ? 'bad' : chainOk ? 'good' : 'idle'}`} aria-hidden="true" />
+          {chainOk === false ? `Sem conexão: ${NETWORK_LABEL}` : NETWORK_LABEL}
+        </span>
+        <button className="btn sm ghost icon-btn" onClick={refresh} title="Reler estado da rede" aria-label="Atualizar">
+          <RefreshCw size={14} strokeWidth={1.5} aria-hidden="true" />
+          Atualizar
+        </button>
+      </div>
     </section>
   );
 }

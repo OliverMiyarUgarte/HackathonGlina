@@ -66,7 +66,7 @@ contract Evidence is Script {
             address(c.cota),
             abi.encodeCall(IERC20.transfer, (_p(Personas.BRUNO), 10e18)),
             "A1",
-            "Transferencia aprovada: Ana envia 10 COTA para Bruno"
+            unicode"Transferência aprovada: Ana envia 10 COTA para Bruno"
         );
         _ok(
             gestora,
@@ -76,14 +76,14 @@ contract Evidence is Script {
                 (address(c.teur), 1_000_000e18, keccak256("evidence/teur/healthy"), uint64(block.timestamp + 1 days))
             ),
             "A2",
-            "Atestacao de lastro saudavel (tEUR, 1.000.000)"
+            unicode"Atestação de lastro saudável (tEUR, 1.000.000)"
         );
         _ok(
             gestora,
             address(c.teur),
             abi.encodeCall(IRestrictedToken.mint, (_p(Personas.TESOURARIA), 1e18)),
             "A3",
-            "Emissao aprovada: 1 tEUR para a Tesouraria (lastro valido)"
+            unicode"Emissão aprovada: 1 tEUR para a Tesouraria (lastro válido)"
         );
         _ok(
             gestora,
@@ -106,7 +106,7 @@ contract Evidence is Script {
                 address(c.oracle),
                 abi.encodeCall(IFxOracle.setQuote, (address(c.teur), address(c.tusd), 1.08e18)),
                 "M1",
-                "Cotacao de tela publicada: 1 tEUR = 1,0800 tUSD"
+                unicode"Cotação de tela publicada: 1 tEUR = 1,0800 tUSD"
             );
             _ok(
                 ana,
@@ -146,7 +146,7 @@ contract Evidence is Script {
                 address(c.market),
                 abi.encodeCall(ISecondaryMarket.accept, (offerId, proposalId)),
                 "M6",
-                "Negociacao aprovada: Ana aceita, liquidacao atomica das duas pernas + taxa"
+                unicode"Negociação aprovada: Ana aceita, liquidação atômica das duas pernas + taxa"
             );
 
             // Second offer for the "buyer revoked between proposal and accept" case.
@@ -180,7 +180,7 @@ contract Evidence is Script {
                 address(c.market),
                 abi.encodeCall(ISecondaryMarket.propose, (offerId, 1.07e18, uint64(block.timestamp + 1 days))),
                 "M10",
-                "Bruno propoe na segunda oferta (ainda aprovado)"
+                unicode"Bruno propõe na segunda oferta (ainda aprovado)"
             );
             // Bruno's approval is revoked inside blocked(13), right before the accept, so he stays approved
             // for B10 (the concentration case needs an approved recipient near the limit).
@@ -196,7 +196,7 @@ contract Evidence is Script {
                 (address(c.teur), half, keccak256("evidence/teur/drop"), uint64(block.timestamp + 1 days))
             ),
             "H1",
-            "Atestacao com queda na custodia (50% do emitido): emissao de tEUR pausada automaticamente"
+            unicode"Atestação com queda na custódia (50% do emitido): emissão de tEUR pausada automaticamente"
         );
         require(c.attestor.mintingHalted(address(c.teur)), "expected minting halted");
     }
@@ -215,7 +215,7 @@ contract Evidence is Script {
                 address(c.registry),
                 abi.encodeCall(IIdentityRegistry.suspendInvestor, (_p(Personas.BRUNO))),
                 "M11",
-                "Preparo: Gestora revoga a aprovacao de Bruno antes do aceite"
+                unicode"Preparo: Gestora revoga a aprovação de Bruno antes do aceite"
             );
         }
         Blocked memory b = _blocked(c, i);
@@ -234,7 +234,7 @@ contract Evidence is Script {
             address(c.tgbp),
             abi.encodeCall(IRestrictedToken.unpause, ()),
             "R1",
-            "Restauracao: Gestora retoma o tGBP"
+            unicode"Restauração: Gestora retoma o tGBP"
         );
         _ok(
             gestora,
@@ -244,7 +244,7 @@ contract Evidence is Script {
                 (address(c.teur), 1_000_000e18, keccak256("evidence/teur/restored"), uint64(block.timestamp + 1 days))
             ),
             "R2",
-            "Custodia restabelecida: emissao de tEUR retomada (MintingResumed)"
+            unicode"Custódia restabelecida: emissão de tEUR retomada (MintingResumed)"
         );
         if (address(c.market) != address(0)) {
             _ok(
@@ -255,7 +255,7 @@ contract Evidence is Script {
                     (_p(Personas.BRUNO), bytes2("PT"), uint64(block.timestamp + 365 days))
                 ),
                 "R3",
-                "Restauracao: Bruno aprovado novamente"
+                unicode"Restauração: Bruno aprovado novamente"
             );
             uint256 offerId = c.market.offerCount();
             ISecondaryMarket.Offer memory o = c.market.getOffer(offerId);
@@ -265,7 +265,7 @@ contract Evidence is Script {
                     address(c.market),
                     abi.encodeCall(ISecondaryMarket.cancelOffer, (offerId)),
                     "R4",
-                    "Restauracao: Ana cancela a segunda oferta"
+                    unicode"Restauração: Ana cancela a segunda oferta"
                 );
             }
             // Top Ana's tEUR back up as a legacy holding (no new lock-up), so the demo can be replayed.
@@ -276,7 +276,7 @@ contract Evidence is Script {
                     IRestrictedToken.migrateHolding, (_p(Personas.ANA), 30e18, uint64(block.timestamp - 30 days))
                 ),
                 "R5",
-                "Restauracao: reposicao de 30 tEUR para Ana (sem nova carencia)"
+                unicode"Restauração: reposição de 30 tEUR para Ana (sem nova carência)"
             );
         }
     }
@@ -306,23 +306,23 @@ contract Evidence is Script {
             (Personas.key(Personas.DIEGO), address(c.cota), IRestrictedToken.SenderNotApproved.selector);
             b.data = abi.encodeCall(IERC20.transfer, (ana, 1e18));
             (b.id, b.rule, b.description) =
-            ("B2", "1 Remetente aprovado (SenderNotApproved)", "Diego (aprovacao revogada) envia COTA");
+            ("B2", "1 Remetente aprovado (SenderNotApproved)", unicode"Diego (aprovação revogada) envia COTA");
         } else if (i == 3) {
             (b.key, b.target, b.expected) =
             (Personas.key(Personas.GABRIEL), address(c.cota), IRestrictedToken.SenderApprovalExpired.selector);
             b.data = abi.encodeCall(IERC20.transfer, (ana, 1e18));
             (b.id, b.rule, b.description) =
-            ("B3", "2 Cadastro do remetente valido (SenderApprovalExpired)", "Gabriel (verificacao vencida) envia COTA");
+            ("B3", unicode"2 Cadastro do remetente válido (SenderApprovalExpired)", unicode"Gabriel (verificação vencida) envia COTA");
         } else if (i == 4) {
             (b.key, b.target, b.expected) = (anaKey, address(c.cota), IRestrictedToken.RecipientNotApproved.selector);
             b.data = abi.encodeCall(IERC20.transfer, (_p(Personas.CARLA), 1e18));
             (b.id, b.rule, b.description) =
-            ("B4", "3 Destinatario aprovado (RecipientNotApproved)", "Ana envia COTA para Carla (sem cadastro)");
+            ("B4", unicode"3 Destinatário aprovado (RecipientNotApproved)", "Ana envia COTA para Carla (sem cadastro)");
         } else if (i == 5) {
             (b.key, b.target, b.expected) = (anaKey, address(c.cota), IRestrictedToken.RecipientNotApproved.selector);
             b.data = abi.encodeCall(IERC20.transfer, (_p(Personas.DIEGO), 1e18));
             (b.id, b.rule, b.description) =
-            ("B5", "3 Destinatario aprovado (RecipientNotApproved)", "Ana envia COTA para Diego (revogado)");
+            ("B5", unicode"3 Destinatário aprovado (RecipientNotApproved)", "Ana envia COTA para Diego (revogado)");
         } else if (i == 6) {
             (b.key, b.target, b.expected) =
             (anaKey, address(c.cota), IRestrictedToken.RecipientApprovalExpired.selector);
@@ -330,28 +330,28 @@ contract Evidence is Script {
             (b.id, b.rule, b.description) =
             (
                 "B6",
-                "4 Cadastro do destinatario valido (RecipientApprovalExpired)",
+                unicode"4 Cadastro do destinatário válido (RecipientApprovalExpired)",
                 "Ana envia COTA para Gabriel (vencido)"
             );
         } else if (i == 7) {
             (b.key, b.target, b.expected) = (anaKey, address(c.cota), IRestrictedToken.JurisdictionNotAllowed.selector);
             b.data = abi.encodeCall(IERC20.transfer, (_p(Personas.FABIO), 1e18));
             (b.id, b.rule, b.description) =
-            ("B7", "5 Jurisdicao (JurisdictionNotAllowed)", "Ana envia COTA para Fabio (US, nao permitida)");
+            ("B7", unicode"5 Jurisdição (JurisdictionNotAllowed)", unicode"Ana envia COTA para Fábio (US, não permitida)");
         } else if (i == 8) {
             (b.key, b.target, b.expected) =
             (Personas.key(Personas.ELISA), address(c.cota), IRestrictedToken.LockupActive.selector);
             b.data = abi.encodeCall(IERC20.transfer, (ana, 1e18));
             (b.id, b.rule, b.description) =
-            ("B8", "6 Carencia (LockupActive)", "Elisa envia COTA durante a carencia de 30 dias");
+            ("B8", unicode"6 Carência (LockupActive)", unicode"Elisa envia COTA durante a carência de 30 dias");
         } else if (i == 9) {
             (b.key, b.target, b.expected) = (anaKey, address(c.cota), IRestrictedToken.LockupActive.selector);
             b.data = abi.encodeCall(IERC20.transferFrom, (_p(Personas.ELISA), ana, 1e18));
             (b.id, b.rule, b.description) =
             (
                 "B9",
-                "6 Carencia via transferFrom (LockupActive)",
-                "Ana usa a autorizacao de Elisa (transferFrom): mesma regra, nao contornavel"
+                unicode"6 Carência via transferFrom (LockupActive)",
+                unicode"Ana usa a autorização de Elisa (transferFrom): mesma regra, não contornável"
             );
         } else if (i == 10) {
             address bruno = _p(Personas.BRUNO);
@@ -362,15 +362,15 @@ contract Evidence is Script {
             (b.id, b.rule, b.description) =
             (
                 "B10",
-                "7 Limite de concentracao (ConcentrationLimitExceeded)",
-                "Ana envia para Bruno 1 COTA alem do limite de 10.000"
+                unicode"7 Limite de concentração (ConcentrationLimitExceeded)",
+                unicode"Ana envia para Bruno 1 COTA além do limite de 10.000"
             );
         } else if (i == 11) {
             (b.key, b.target, b.expected) =
             (Personas.key(Personas.GESTORA), address(c.teur), IReserveAttestor.MintingIsHalted.selector);
             b.data = abi.encodeCall(IRestrictedToken.mint, (_p(Personas.TESOURARIA), 1e18));
             (b.id, b.rule, b.description) =
-            ("B11", "Lastro (MintingIsHalted)", "Gestora tenta emitir tEUR com a emissao pausada por falta de lastro");
+            ("B11", "Lastro (MintingIsHalted)", unicode"Gestora tenta emitir tEUR com a emissão pausada por falta de lastro");
         } else if (i == 12) {
             (b.key, b.target, b.expected) =
             (carlaKey, address(c.attestor), IAccessControl.AccessControlUnauthorizedAccount.selector);
@@ -379,7 +379,7 @@ contract Evidence is Script {
                 (address(c.teur), type(uint128).max, keccak256("forged"), uint64(block.timestamp + 1 days))
             );
             (b.id, b.rule, b.description) =
-            ("B12", "Papeis (AccessControlUnauthorizedAccount)", "Carla (sem papel) tenta publicar uma atestacao falsa");
+            ("B12", unicode"Papéis (AccessControlUnauthorizedAccount)", unicode"Carla (sem papel) tenta publicar uma atestação falsa");
         } else {
             (b.key, b.target, b.expected) = (anaKey, address(c.market), IRestrictedToken.RecipientNotApproved.selector);
             b.data = abi.encodeCall(ISecondaryMarket.accept, (c.market.offerCount(), c.market.proposalCount()));
@@ -387,8 +387,8 @@ contract Evidence is Script {
             (b.id, b.rule, b.description) =
             (
                 "B13",
-                "Revalidacao no aceite (RecipientNotApproved)",
-                "Ana aceita a proposta de Bruno, revogado depois de propor: liquidacao revertida, saldos intactos"
+                unicode"Revalidação no aceite (RecipientNotApproved)",
+                unicode"Ana aceita a proposta de Bruno, revogado depois de propor: liquidação revertida, saldos intactos"
             );
         }
     }
