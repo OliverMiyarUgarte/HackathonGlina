@@ -1,13 +1,15 @@
-import { createPublicClient, createWalletClient, http, type Abi, type Address, type Hex, type Log, parseAbiItem, type AbiEvent } from 'viem';
+import { createPublicClient, createWalletClient, fallback, http, type Abi, type Address, type Hex, type Log, parseAbiItem, type AbiEvent } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
-import { chain, RPC_URL } from './config';
+import { chain, RPC_URLS } from './config';
 import { withErrors } from './reasons';
 
-export const publicClient = createPublicClient({ chain, transport: http(RPC_URL) });
+const transport = () => (RPC_URLS.length > 1 ? fallback(RPC_URLS.map((u) => http(u))) : http(RPC_URLS[0]));
+
+export const publicClient = createPublicClient({ chain, transport: transport() });
 
 const wallets = new Map<string, ReturnType<typeof makeWallet>>();
 function makeWallet(pk: Hex) {
-  return createWalletClient({ account: privateKeyToAccount(pk), chain, transport: http(RPC_URL) });
+  return createWalletClient({ account: privateKeyToAccount(pk), chain, transport: transport() });
 }
 export function walletFor(pk: Hex) {
   if (!wallets.has(pk)) wallets.set(pk, makeWallet(pk));
@@ -64,7 +66,7 @@ export async function read<T>(address: Address, abi: Abi, functionName: string, 
 /** getLogs in chunks, because public RPCs cap the block range per request. */
 export async function getLogsChunked(params: { address: Address | Address[]; events: AbiEvent[]; fromBlock: bigint }): Promise<Log[]> {
   const latest = await publicClient.getBlockNumber({ cacheTime: 0 }); // no cache: include the tx we just mined
-  const step = 9_000n;
+  const step = 45_000n; // publicnode caps the range at 50,000 blocks
   const out: Log[] = [];
   for (let from = params.fromBlock; from <= latest; from += step + 1n) {
     const to = from + step > latest ? latest : from + step;
