@@ -1,0 +1,39 @@
+{
+  "enabledPlugins": {
+    "unslop@heydamir": true,
+    "ponytail@ponytail": true,
+    "graphify@graphify": true,
+    "building-secure-contracts@trailofbits": true,
+    "property-based-testing@trailofbits": true,
+    "entry-point-analyzer@trailofbits": true,
+    "spec-to-code-compliance@trailofbits": true,
+    "dimensional-analysis@trailofbits": true,
+    "sharp-edges@trailofbits": true
+  },
+  "extraKnownMarketplaces": {
+    "heydamir": {
+      "source": {
+        "source": "github",
+        "repo": "heydamir/unslop"
+      }
+    },
+    "ponytail": {
+      "source": {
+        "source": "github",
+        "repo": "dietrichgebert/ponytail"
+      }
+    },
+    "graphify": {
+      "source": {
+        "source": "github",
+        "repo": "Graphify-Labs/graphify"
+      }
+    },
+    "trailofbits": {
+      "source": {
+        "source": "github",
+        "repo": "trailofbits/skills"
+      }
+    }
+  }
+}
