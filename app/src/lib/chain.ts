@@ -63,7 +63,7 @@ export async function read<T>(address: Address, abi: Abi, functionName: string, 
 
 /** getLogs in chunks, because public RPCs cap the block range per request. */
 export async function getLogsChunked(params: { address: Address | Address[]; events: AbiEvent[]; fromBlock: bigint }): Promise<Log[]> {
-  const latest = await publicClient.getBlockNumber();
+  const latest = await publicClient.getBlockNumber({ cacheTime: 0 }); // no cache: include the tx we just mined
   const step = 9_000n;
   const out: Log[] = [];
   for (let from = params.fromBlock; from <= latest; from += step + 1n) {

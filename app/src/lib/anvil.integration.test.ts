@@ -1,7 +1,8 @@
 /**
  * End-to-end verification of every persona scenario from design §10 against a live local anvil
  * seeded with `DeployCore.s.sol`. Skipped by default so `npm test` stays offline/fast;
- * run with `RUN_ANVIL_TESTS=1 npm test`.
+ * run with `RUN_ANVIL_TESTS=1 npm test`. It sends transactions (mints, transfers), so run it on a throwaway
+ * anvil, not on the chain you demo from.
  */
 import { describe, expect, it } from 'vitest';
 import { createPublicClient, createWalletClient, http, parseEther, type Abi, type Address, type Hex } from 'viem';
