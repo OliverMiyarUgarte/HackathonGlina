@@ -1,0 +1,10 @@
+{
+  "custodian": "Custodiante Ficticio de Teste S.A.",
+  "note": "Dados ficticios para a demonstracao do Hacklab Glina 2026. Nao representa nenhuma instituicao, conta ou posicao real.",
+  "positions": {
+    "COTA": { "asset": "Ativos do fundo, em unidades de cota", "amount": "50000" },
+    "tEUR": { "asset": "EUR", "amount": "1000000" },
+    "tGBP": { "asset": "GBP", "amount": "500000" },
+    "tUSD": { "asset": "USD", "amount": "2000000" }
+  }
+}
