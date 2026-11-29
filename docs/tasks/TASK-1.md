@@ -1,6 +1,6 @@
 # TASK 1 — Core: identity registry, restricted token, rules, interfaces, local demo
 
-**Owner:** us (critical path, everything else depends on this). **Branch:** `main`. **Target:** Sun 29/11.
+**Owner:** us. **Branch:** `main`. **Status: DONE (28/11).** Interfaces are frozen.
 Design reference: `docs/design.md` sections 2, 3, 4, 6, 10.
 
 ## Goal
@@ -45,8 +45,8 @@ A Foundry project where tokens physically cannot move unless all 8 rules pass, o
 - Works on `anvil` with one command.
 
 ## Acceptance checklist
-- [ ] `forge build` and `forge test` green; every rule has boundary tests through all 3 paths.
-- [ ] Interfaces in `contracts/src/interfaces/` committed and announced as frozen.
-- [ ] `anvil` + `DeployCore.s.sol` produces `deployments/31337.json`, and the persona states are correct (spot-check with `cast`).
-- [ ] `contracts/README.md` explains how to build, test and deploy locally.
-- [ ] Pushed to `main`; friends told to start Tasks 2–4.
+- [x] `forge build` and `forge test` green; every rule has boundary tests through all 3 paths.
+- [x] Interfaces in `contracts/src/interfaces/` committed and announced as frozen.
+- [x] `anvil` + `DeployCore.s.sol` produces `deployments/31337.json`, and the persona states are correct (spot-check with `cast`).
+- [x] `contracts/README.md` explains how to build, test and deploy locally.
+- [x] Pushed to `main`; friends told to start Tasks 2–4.
