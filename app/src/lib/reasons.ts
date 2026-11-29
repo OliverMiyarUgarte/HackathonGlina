@@ -366,6 +366,13 @@ export function explainError(name: string, args: readonly unknown[] = [], ctx: R
       return simple(name, 'Endereço inválido', 'O endereço informado não pode ser usado nesta operação.', 'Confira o endereço.');
     case 'ReentrancyGuardReentrantCall':
       return simple(name, 'Operação repetida', 'Uma operação tentou executar duas vezes ao mesmo tempo.', 'Tente novamente.');
+    case 'SafeERC20FailedOperation':
+      return simple(
+        name,
+        'Transferência recusada pelo ativo',
+        'Um dos tokens da troca recusou a transferência sem informar o motivo. Nenhum saldo foi alterado.',
+        'Confira os saldos e as autorizações das duas carteiras e tente de novo.',
+      );
   }
   return simple(name || 'Desconhecido', 'Operação recusada', 'A rede recusou a operação por um motivo não mapeado.', `Avise a equipe com o código "${name || 'sem código'}".`);
 }

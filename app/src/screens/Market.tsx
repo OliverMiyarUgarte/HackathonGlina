@@ -273,17 +273,16 @@ export function Market() {
     if (!amount || amount <= 0n || !sellAddr || !payAddr) return;
     const expiresAt = BigInt(now + Math.max(1, Number(offerHours) || 24) * 3600);
 
+    // ERC-20 approve replaces the allowance, so add to what other open offers already rely on.
     const steps = [];
     const allowance = await read<bigint>(sellAddr, TOKEN_ABI, 'allowance', [me, marketAddress]);
-    if (allowance < amount) {
-      steps.push({
-        address: sellAddr,
-        abi: TOKEN_ABI,
-        functionName: 'approve',
-        args: [marketAddress, amount],
-        label: `Autorizar mercado a movimentar ${fmtAmount(amount)} ${sellSym}`,
-      });
-    }
+    steps.push({
+      address: sellAddr,
+      abi: TOKEN_ABI,
+      functionName: 'approve',
+      args: [marketAddress, allowance + amount],
+      label: `Autorizar mercado a movimentar mais ${fmtAmount(amount)} ${sellSym}`,
+    });
     steps.push({
       address: marketAddress,
       abi: MARKET_ABI,
@@ -299,17 +298,16 @@ export function Market() {
     const expiresAt = BigInt(now + Math.max(1, Number(propHours) || 12) * 3600);
     const gross = preview?.data?.gross ?? (selectedOffer.amount * parsedPrice) / WAD;
 
+    // ERC-20 approve replaces the allowance, so add to what other pending proposals already rely on.
     const steps = [];
     const allowance = await read<bigint>(selectedOffer.payToken, TOKEN_ABI, 'allowance', [me, marketAddress]);
-    if (allowance < gross) {
-      steps.push({
-        address: selectedOffer.payToken,
-        abi: TOKEN_ABI,
-        functionName: 'approve',
-        args: [marketAddress, gross],
-        label: `Autorizar mercado a pagar até ${fmtAmount(gross, 4)} ${symbolOf(selectedOffer.payToken)}`,
-      });
-    }
+    steps.push({
+      address: selectedOffer.payToken,
+      abi: TOKEN_ABI,
+      functionName: 'approve',
+      args: [marketAddress, allowance + gross],
+      label: `Autorizar mercado a pagar mais ${fmtAmount(gross, 4)} ${symbolOf(selectedOffer.payToken)}`,
+    });
     steps.push({
       address: marketAddress,
       abi: MARKET_ABI,
