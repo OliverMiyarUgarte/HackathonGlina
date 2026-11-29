@@ -18,7 +18,16 @@ forge test --gas-report
 anvil                                                                  # terminal 1
 forge script script/DeployCore.s.sol --rpc-url anvil --broadcast       # terminal 2
 ```
-This writes `deployments/31337.json` with every contract address and the demo personas
+Then the market (Task 2), same chain:
+```bash
+forge script script/DeployMarket.s.sol --rpc-url anvil --broadcast
+```
+It adds `FxOracle` and `SecondaryMarket` to the JSON, publishes fictitious quotes in both directions
+(EUR/USD 1.08, GBP/USD 1.27, EUR/GBP 0.85 and inverses, valid 14 days), and seeds offer #1 (Ana sells 30 tEUR)
+with proposal #1 (Bruno bids 1.07). Ana accepting it reproduces the worked example exactly:
+Ana +32.01975 tUSD, Bruno −32.1 tUSD, Tesouraria +0.08025 tUSD.
+
+`DeployCore` writes `deployments/31337.json` with every contract address and the demo personas
 (address, **public** test private key, scenario). Restarting anvil and re-running gives the same addresses.
 
 Useful checks with `cast` (anvil on `http://127.0.0.1:8545`):
@@ -71,3 +80,7 @@ The deployer needs Base Sepolia ETH. Each persona gets `PERSONA_GAS_WEI` (defaul
 - `src/IdentityRegistry.sol`, `src/RestrictedToken.sol`: Task 1.
 - `test/unit/token/`: rule, governance and registry tests. `test/mocks/MockReserveAttestor.sol` stands in for Task 3.
 - `script/Personas.sol`, `script/DeployCore.s.sol`: personas and local/testnet deploy.
+- `src/FxOracle.sol`, `src/SecondaryMarket.sol`, `test/unit/market/`, `test/invariant/market/`, `script/DeployMarket.s.sol`: Task 2.
+
+Note: the Tesouraria wallet is subject to the tUSD concentration limit (50,000) like any holder. Demo fees are cents,
+so it never gets close; a production setup would give the treasury its own limit or a dedicated fee token.

@@ -69,4 +69,41 @@ contract SettlementRulesTest is MarketFixture {
         _accept(o, p);
         assertEq(token.balanceOf(bruno), LIMIT);
     }
+
+    // ---- early feedback at post / propose time (added in review) ----
+
+    function testSellerInLockupCannotPost() public {
+        vm.prank(issuer);
+        token.mint(ana, 1);
+        uint64 unlock = token.lockedUntil(ana);
+        vm.expectRevert(abi.encodeWithSelector(T.LockupActive.selector, ana, unlock));
+        _offer(30e18, deadline);
+        vm.warp(unlock);
+        vm.prank(officer);
+        fx.setQuote(address(token), address(usd), 1.08e18); // keep the screen quote fresh after 30 days
+        _offer(30e18, uint64(block.timestamp + 1 days));
+    }
+
+    function testSellerCannotOfferMoreThanBalance() public {
+        uint256 balance = token.balanceOf(ana);
+        vm.expectRevert(
+            abi.encodeWithSignature("ERC20InsufficientBalance(address,uint256,uint256)", ana, balance, balance + 1)
+        );
+        _offer(balance + 1, deadline);
+        _offer(balance, deadline);
+    }
+
+    function testBuyerFromDisallowedJurisdictionCannotPropose() public {
+        uint256 o = _offer(30e18, deadline);
+        vm.expectRevert(abi.encodeWithSelector(T.JurisdictionNotAllowed.selector, fabio, bytes2("US")));
+        vm.prank(fabio);
+        market.propose(o, 1.07e18, deadline);
+    }
+
+    function testBuyerOverConcentrationLimitCannotPropose() public {
+        uint256 o = _offer(30e18, deadline);
+        _fund(bruno, LIMIT - 30e18 + 1);
+        vm.expectRevert(abi.encodeWithSelector(T.ConcentrationLimitExceeded.selector, bruno, LIMIT + 1, LIMIT));
+        _propose(o, 1.07e18, deadline);
+    }
 }

@@ -6,7 +6,8 @@ import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol
 import {IERC20, SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
 import {IIdentityRegistry} from "./interfaces/IIdentityRegistry.sol";
-import {IRestrictedToken} from "./interfaces/IRestrictedToken.sol";
+import {IERC20Errors} from "@openzeppelin/contracts/interfaces/draft-IERC6093.sol";
+import {IRestrictedToken, TransferReasons} from "./interfaces/IRestrictedToken.sol";
 import {IFxOracle} from "./interfaces/IFxOracle.sol";
 import {ISecondaryMarket} from "./interfaces/ISecondaryMarket.sol";
 
@@ -46,6 +47,7 @@ contract SecondaryMarket is ISecondaryMarket, AccessControl, ReentrancyGuard {
         // The oracle publisher admits pairs of restricted, 18-decimal assets.
         oracle.getQuote(sellToken, payToken);
         _requireInvestor(sellToken);
+        _requireCanSell(sellToken, amount);
         id = ++offerCount;
         _offers[id] =
             Offer(msg.sender, sellToken, payToken, amount, uint64(block.timestamp), expiresAt, OfferStatus.Open, 0);
@@ -58,6 +60,7 @@ contract SecondaryMarket is ISecondaryMarket, AccessControl, ReentrancyGuard {
         if (price == 0) revert InvalidPrice();
         if (expiresAt <= block.timestamp) revert InvalidExpiry(expiresAt);
         _requireInvestor(o.payToken);
+        _requireCanReceive(o);
         id = ++proposalCount;
         _proposals[id] =
             Proposal(offerId, msg.sender, price, uint64(block.timestamp), expiresAt, ProposalStatus.Pending);
@@ -72,6 +75,38 @@ contract SecondaryMarket is ISecondaryMarket, AccessControl, ReentrancyGuard {
         }
         if (block.timestamp > inv.validUntil) {
             revert IRestrictedToken.SenderApprovalExpired(msg.sender, inv.validUntil);
+        }
+    }
+
+    /// @dev Early feedback for the seller (lock-up, balance). Settlement re-checks everything via transferFrom.
+    function _requireCanSell(address sellToken, uint256 amount) private view {
+        uint64 unlocksAt = IRestrictedToken(sellToken).lockedUntil(msg.sender);
+        if (block.timestamp < unlocksAt) revert IRestrictedToken.LockupActive(msg.sender, unlocksAt);
+        uint256 balance = IERC20(sellToken).balanceOf(msg.sender);
+        if (balance < amount) revert IERC20Errors.ERC20InsufficientBalance(msg.sender, balance, amount);
+    }
+
+    /// @dev Early feedback for the buyer: could they receive the offered tokens right now?
+    ///      Uses the token's own rules; settlement re-checks everything via transferFrom.
+    function _requireCanReceive(Offer storage o) private view {
+        IRestrictedToken t = IRestrictedToken(o.sellToken);
+        uint256 reasons = t.checkTransfer(o.seller, msg.sender, o.amount);
+        if (reasons & TransferReasons.RECIPIENT_NOT_APPROVED != 0) {
+            revert IRestrictedToken.RecipientNotApproved(msg.sender, t.identityRegistry().investorOf(msg.sender).status);
+        }
+        if (reasons & TransferReasons.RECIPIENT_EXPIRED != 0) {
+            revert IRestrictedToken.RecipientApprovalExpired(
+                msg.sender, t.identityRegistry().investorOf(msg.sender).validUntil
+            );
+        }
+        if (reasons & TransferReasons.JURISDICTION_NOT_ALLOWED != 0) {
+            revert IRestrictedToken.JurisdictionNotAllowed(
+                msg.sender, t.identityRegistry().investorOf(msg.sender).jurisdiction
+            );
+        }
+        if (reasons & TransferReasons.CONCENTRATION_LIMIT != 0) {
+            uint256 max = t.config().maxBalancePerHolder;
+            revert IRestrictedToken.ConcentrationLimitExceeded(msg.sender, t.balanceOf(msg.sender) + o.amount, max);
         }
     }
 

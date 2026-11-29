@@ -24,7 +24,7 @@ contract DeployMarket is Script {
         address treasury = vm.parseJsonAddress(manifest, ".personas.Tesouraria.address");
 
         vm.startBroadcast(key);
-        FxOracle oracle = new FxOracle(admin, 7 days);
+        FxOracle oracle = new FxOracle(admin, 14 days); // stays fresh through judging (05-07/12)
         SecondaryMarket market =
             new SecondaryMarket(oracle, admin, ISecondaryMarket.MarketConfig(25, 300, 100, treasury));
         oracle.grantRole(oracle.ORACLE(), gestora);
@@ -35,6 +35,10 @@ contract DeployMarket is Script {
         oracle.setQuote(eur, usd, 1.08e18);
         oracle.setQuote(gbp, usd, 1.27e18);
         oracle.setQuote(eur, gbp, 0.85e18);
+        // inverse directions, so any of the three currencies can be sold (fictitious, rounded)
+        oracle.setQuote(usd, eur, 0.9259e18);
+        oracle.setQuote(usd, gbp, 0.7874e18);
+        oracle.setQuote(gbp, eur, 1.1765e18);
         vm.stopBroadcast();
 
         uint64 deadline = uint64(block.timestamp + 7 days);
