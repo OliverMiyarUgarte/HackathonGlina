@@ -1,6 +1,6 @@
 # Desenho da solução — D-9 "Transferência que só passa se puder"
 
-> Status: **rascunho para revisão da equipe**. Nada aqui é código ainda. Cada decisão marcada com **[DECIDIR]** precisa de um sim/não da equipe.
+> Status: **aprovado pela equipe em 28/11/2026**. Decisões marcadas **[APROVADO]**. Divisão do trabalho: `docs/tasks/`.
 > Requisitos referenciados: `docs/desafio-D9.md` (R1–R9, H1–H6).
 
 ## 1. Visão geral
@@ -117,7 +117,7 @@ Erros do mercado secundário seguem a mesma tabela (seção 5.4).
 
 Sem escrow é deliberado: o mercado **nunca tem saldo**, então não precisa ser uma carteira "isenta" das regras, e as regras são aplicadas às duas partes reais no momento da liquidação. Contrapartida: se o vendedor gastar o saldo antes do aceite, a liquidação falha com mensagem clara ("o vendedor não tem mais saldo suficiente").
 
-**[DECIDIR]** Só preenchimento total (oferta de 30 → proposta de 30). Mais simples de provar ("liquidada no máximo uma vez"). Preenchimento parcial fica como melhoria futura.
+**[APROVADO]** Só preenchimento total (oferta de 30 → proposta de 30). Mais simples de provar ("liquidada no máximo uma vez"). Preenchimento parcial fica como melhoria futura.
 
 ### 5.2 Estados
 
@@ -159,7 +159,7 @@ Mudança de regra (carência, limite, jurisdições, taxas, banda de preço):
 3. `cancelConfig()` pelo admin antes de aplicar.
 - **Limites rígidos no código** (não dá para configurar fora): carência ≤ 365 dias; taxa ≤ 1%; banda ≤ 10%; atraso ≥ valor mínimo.
 - Pausa é imediata (emergência), retomada também.
-- **[DECIDIR]** `configDelay` na demo: 2 minutos (para o avaliador ver o ciclo completo) — em produção seriam dias.
+- **[APROVADO]** `configDelay` na demo: 2 minutos (para o avaliador ver o ciclo completo) — em produção seriam dias.
 
 "Configurável por um gestor sem programar" (H1) = painel **Gestora** na interface: formulários para agendar/aplicar mudanças, aprovar/suspender carteiras, pausar, ver mudanças pendentes com contagem regressiva.
 
@@ -245,7 +245,7 @@ Telas: **Carteira** (saldo, enviar com pré-checagem), **Mercado** (ofertas, pro
 
 Bloqueadas visíveis no explorador (R5): o botão "enviar mesmo assim" manda a transação com gás fixo, para ela aparecer como falha no Basescan; o script de deploy também gera um conjunto de transações aprovadas e bloqueadas e grava os links em `docs/evidencias.md`.
 
-**Risco aceito [DECIDIR]:** as chaves das personas ficam públicas no site (rede de teste, sem valor). Qualquer pessoa pode bagunçar o estado da demo. Mitigação: script `reset-demo` que reconstrói o estado inicial em um comando, e redeploy antes da avaliação (05/12).
+**Risco aceito [APROVADO]:** as chaves das personas ficam públicas no site (rede de teste, sem valor). Qualquer pessoa pode bagunçar o estado da demo. Mitigação: script `reset-demo` que reconstrói o estado inicial em um comando, e redeploy antes da avaliação (05/12).
 
 ## 11. Plano (prazo: sex 04/12 23h59)
 
