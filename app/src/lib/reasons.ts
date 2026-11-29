@@ -203,14 +203,23 @@ export function explainError(name: string, args: readonly unknown[] = [], ctx: R
     // ---- token configuration
     case 'NoPendingConfig':
     case 'NoPendingMarketConfig':
+    case 'NoPendingMinCoverage':
       return simple(name, 'Nada agendado', 'Não há mudança de regra agendada.', 'Agende uma mudança antes de aplicar ou cancelar.');
     case 'ConfigNotReady':
     case 'MarketConfigNotReady':
+    case 'MinCoverageNotReady':
       return simple(
         name,
         'Ainda em espera',
         `A mudança só pode ser aplicada a partir de ${fmtDateTime(n(args[0]))}.`,
         'Aguarde a contagem regressiva terminar e aplique de novo.',
+      );
+    case 'InvalidMinCoverage':
+      return simple(
+        name,
+        'Cobertura mínima fora do limite',
+        `A cobertura mínima de ${(n(args[0]) / 100).toFixed(2).replace('.', ',')}% está fora do intervalo permitido (90% a 200%).`,
+        'Escolha um valor entre 90% e 200%.',
       );
     case 'LockupTooLong':
       return simple(name, 'Carência longa demais', `A carência máxima permitida é de ${Math.floor(n(args[1]) / 86400)} dias.`, 'Escolha um prazo menor.');
