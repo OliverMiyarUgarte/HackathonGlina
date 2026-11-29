@@ -37,8 +37,13 @@ export const chain: Chain =
       ? foundry
       : defineChain({ id: CHAIN_ID, name: `Rede ${CHAIN_ID}`, nativeCurrency: { name: 'ETH', symbol: 'ETH', decimals: 18 }, rpcUrls: { default: { http: [] } } });
 
-export const RPC_URL: string =
-  import.meta.env.VITE_RPC_URL || (CHAIN_ID === 84532 ? 'https://sepolia.base.org' : 'http://127.0.0.1:8545');
+/** Keyless public endpoints, tried in order. sepolia.base.org is last: it caps eth_getLogs at 200 blocks. */
+export const RPC_URLS: string[] = import.meta.env.VITE_RPC_URL
+  ? [import.meta.env.VITE_RPC_URL]
+  : CHAIN_ID === 84532
+    ? ['https://base-sepolia-rpc.publicnode.com', 'https://base-sepolia.gateway.tenderly.co', 'https://sepolia.base.org']
+    : ['http://127.0.0.1:8545'];
+export const RPC_URL: string = RPC_URLS[0]!;
 
 export const EXPLORER = CHAIN_ID === 84532 ? 'https://sepolia.basescan.org' : null;
 export const NETWORK_LABEL = CHAIN_ID === 84532 ? 'Base Sepolia (rede de teste)' : CHAIN_ID === 31337 ? 'Rede local (anvil)' : chain.name;
