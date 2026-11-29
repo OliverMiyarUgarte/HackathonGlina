@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  contracts:
+    name: forge build + test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: contracts
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: v1.10.1
+      - run: forge --version
+      - run: forge build --sizes
+      - name: forge test (unit, fuzz 1000 runs, invariants 256 runs x depth 64)
+        run: forge test -vv
+
+  node:
+    name: npm test (${{ matrix.dir }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        dir: [sim, app, services/attestor]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package present?
+        id: present
+        run: |
+          if [ -f "${{ matrix.dir }}/package.json" ]; then echo "yes=true" >> "$GITHUB_OUTPUT"; else echo "yes=false" >> "$GITHUB_OUTPUT"; echo "${{ matrix.dir }} not on this branch yet, skipping"; fi
+      - uses: actions/setup-node@v4
+        if: steps.present.outputs.yes == 'true'
+        with:
+          node-version: 22
+      - if: steps.present.outputs.yes == 'true'
+        working-directory: ${{ matrix.dir }}
+        run: npm ci
+      - if: steps.present.outputs.yes == 'true'
+        working-directory: ${{ matrix.dir }}
+        run: npm test

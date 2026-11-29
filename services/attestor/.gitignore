@@ -1,0 +1,4 @@
+node_modules/
+# local anvil runs: regenerated on every demo
+reports/31337/
+out/evidence-31337.json

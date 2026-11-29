@@ -1,0 +1,41 @@
+# Keeps the Base Sepolia reserve attestations valid (24 h each) while the judges test the demo (05-07/12).
+# Runs only from the default branch once contracts/deployments/84532.json exists.
+# Secrets (optional): ATTESTOR_PRIVATE_KEY (defaults to the public demo Gestora key), BASE_SEPOLIA_RPC_URL.
+name: Re-attest reserves (Base Sepolia)
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: attest-base-sepolia
+  cancel-in-progress: false
+
+jobs:
+  attest:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/attestor
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deployment present?
+        id: present
+        run: |
+          if [ -f ../../contracts/deployments/84532.json ]; then echo "yes=true" >> "$GITHUB_OUTPUT"; else echo "yes=false" >> "$GITHUB_OUTPUT"; echo "No Base Sepolia deployment yet, skipping"; fi
+      - uses: actions/setup-node@v4
+        if: steps.present.outputs.yes == 'true'
+        with:
+          node-version: 22
+      - if: steps.present.outputs.yes == 'true'
+        run: npm ci
+      - if: steps.present.outputs.yes == 'true'
+        run: npm run attest
+        env:
+          RPC_URL: ${{ secrets.BASE_SEPOLIA_RPC_URL || 'https://sepolia.base.org' }}
+          ATTESTOR_PRIVATE_KEY: ${{ secrets.ATTESTOR_PRIVATE_KEY }}
+          VALIDITY_HOURS: "24"

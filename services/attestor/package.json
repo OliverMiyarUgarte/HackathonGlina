@@ -1,0 +1,29 @@
+{
+  "name": "@hackathon-glina/attestor",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Custodiante simulado + servico atestador de lastro (dados ficticios, rede de teste).",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "attest": "tsx src/attest.ts",
+    "custody": "tsx src/custody.ts",
+    "evidence": "tsx src/evidence.ts",
+    "demo:anvil": "bash scripts/demo-anvil.sh",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "viem": "2.57.17"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.6",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "vite": "7.3.8",
+    "vitest": "5.1.0"
+  }
+}
