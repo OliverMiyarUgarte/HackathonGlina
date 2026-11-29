@@ -1,0 +1,213 @@
+{
+  "generatedAt": "2026-11-29T01:32:41.725Z",
+  "suites": [
+    {
+      "suite": "GovernanceTest",
+      "file": "test/unit/token/Governance.t.sol",
+      "passed": 13,
+      "failed": 0,
+      "tests": [
+        {
+          "name": "test_bounds_jurisdictionList()",
+          "ok": true
+        },
+        {
+          "name": "test_bounds_lockupTooLong()",
+          "ok": true
+        },
+        {
+          "name": "test_bounds_zeroAttestor()",
+          "ok": true
+        },
+        {
+          "name": "test_bounds_zeroLimit()",
+          "ok": true
+        },
+        {
+          "name": "test_cancelConfig()",
+          "ok": true
+        },
+        {
+          "name": "test_configLifecycle_applyExactlyAfterDelay()",
+          "ok": true
+        },
+        {
+          "name": "test_constructor_rejectsBadDelay()",
+          "ok": true
+        },
+        {
+          "name": "test_constructor_rejectsBadInitialConfig()",
+          "ok": true
+        },
+        {
+          "name": "test_newJurisdictionListReplacesOld()",
+          "ok": true
+        },
+        {
+          "name": "test_onlyIssuerMintsAndRedeems()",
+          "ok": true
+        },
+        {
+          "name": "test_onlyManagerSchedulesAndCancels()",
+          "ok": true
+        },
+        {
+          "name": "test_onlyPauserPauses()",
+          "ok": true
+        },
+        {
+          "name": "test_rescheduleRestartsDelay()",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "suite": "IdentityRegistryTest",
+      "file": "test/unit/token/IdentityRegistry.t.sol",
+      "passed": 8,
+      "failed": 0,
+      "tests": [
+        {
+          "name": "test_approveWithPastValidity_registersExpiredHolder()",
+          "ok": true
+        },
+        {
+          "name": "test_approve_storesOnlyTechnicalState_andEmits()",
+          "ok": true
+        },
+        {
+          "name": "test_approve_validatesInput()",
+          "ok": true
+        },
+        {
+          "name": "test_constructor_rejectsZeroAdmin()",
+          "ok": true
+        },
+        {
+          "name": "test_isVerified_boundary()",
+          "ok": true
+        },
+        {
+          "name": "test_onlyOfficerWrites()",
+          "ok": true
+        },
+        {
+          "name": "test_suspend_andReapprove()",
+          "ok": true
+        },
+        {
+          "name": "test_suspend_onlyApproved()",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "suite": "TransferRulesTest",
+      "file": "test/unit/token/TransferRules.t.sol",
+      "passed": 25,
+      "failed": 0,
+      "tests": [
+        {
+          "name": "testFuzz_concentration_passesIffWithinLimit(uint256,uint256)",
+          "ok": true
+        },
+        {
+          "name": "testFuzz_lockup_releasedExactlyAtUnlock(uint64)",
+          "ok": true
+        },
+        {
+          "name": "test_approvedToApproved_passesOnEveryPath()",
+          "ok": true
+        },
+        {
+          "name": "test_concentration_alsoAppliesToIssuance()",
+          "ok": true
+        },
+        {
+          "name": "test_concentration_exactLimitPasses_limitPlusOneBlocks_everyPath()",
+          "ok": true
+        },
+        {
+          "name": "test_concentration_selfTransferAtLimitIsNotBlocked()",
+          "ok": true
+        },
+        {
+          "name": "test_everyRuleAtOnce_bitmask()",
+          "ok": true
+        },
+        {
+          "name": "test_jurisdictionAllowedAfterConfigChange()",
+          "ok": true
+        },
+        {
+          "name": "test_jurisdictionNotAllowed_blocksEveryPath()",
+          "ok": true
+        },
+        {
+          "name": "test_lockup_blocksRedeem()",
+          "ok": true
+        },
+        {
+          "name": "test_lockup_boundary_beforeAtAfter()",
+          "ok": true
+        },
+        {
+          "name": "test_lockup_migratedHoldingCountsFromAcquisition()",
+          "ok": true
+        },
+        {
+          "name": "test_lockup_secondaryAcquisitionDoesNotRelock()",
+          "ok": true
+        },
+        {
+          "name": "test_migrateHolding_rejectsFutureDate()",
+          "ok": true
+        },
+        {
+          "name": "test_mint_blockedByReserveAttestor()",
+          "ok": true
+        },
+        {
+          "name": "test_multipleFailures_reportedTogether_revertIsLowestRule()",
+          "ok": true
+        },
+        {
+          "name": "test_pause_blocksEveryPath_andRedeem()",
+          "ok": true
+        },
+        {
+          "name": "test_recipientExpiredAndWrongJurisdiction_bothReported()",
+          "ok": true
+        },
+        {
+          "name": "test_recipientNeverApproved_blocksEveryPath()",
+          "ok": true
+        },
+        {
+          "name": "test_recipientReapproved_canReceiveAgain()",
+          "ok": true
+        },
+        {
+          "name": "test_recipientSuspended_blocksEveryPath()",
+          "ok": true
+        },
+        {
+          "name": "test_recipientValidity_boundary_everyPath()",
+          "ok": true
+        },
+        {
+          "name": "test_senderNeverApproved_blocksEvenZeroAmount()",
+          "ok": true
+        },
+        {
+          "name": "test_senderSuspended_blocksTransferAndTransferFrom()",
+          "ok": true
+        },
+        {
+          "name": "test_senderValidity_boundary()",
+          "ok": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "chainId": 31337,
+  "configDelay": 120,
+  "contracts": {
+    "COTA": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
+    "IdentityRegistry": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+    "ReserveAttestor": "0x7969c5eD335650692Bc04293B07F5BF2e7A673C0",
+    "tEUR": "0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9",
+    "tGBP": "0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9",
+    "tUSD": "0x5FC8d32690cc91D4c39d9d3abcBD16989F875707",
+    "FxOracle": "0xb7278A61aa25c888815aFC32Ad3cC52fF24fE575",
+    "SecondaryMarket": "0xCD8a1C3ba11CF5ECfa6267617243239504a98d90"
+  },
+  "deployedAtBlock": 0,
+  "deployer": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+  "personas": {
+    "Ana": {
+      "address": "0xFC7B364f915D50222bd1ed5410878b0D9BA18799",
+      "privateKey": "0x6c3bd9f1227f33ec665bc6af5a7e602498e456745fdf4d0f6811f2b2e7cf8742",
+      "scenario": "Aprovada (BR), fora da carencia: caminho feliz e vendedora no mercado"
+    },
+    "Bruno": {
+      "address": "0x6f7b13f44152bb0D13Bc1634a06f26AfA5eaE113",
+      "privateKey": "0x4f0d9c737f8e6bae0cf248c0d53daeae37433fde8270fb293bfe8a5eff654dd3",
+      "scenario": "Aprovado (PT), perto do limite de concentracao de COTA: comprador no mercado"
+    },
+    "Carla": {
+      "address": "0x370aB4DCa7a85D28A14d3b70B89CFC2159C9c6A6",
+      "privateKey": "0x6a3f7ddc3d13ab16b4390ef27b34b72c50176e95240097518beac1064190431e",
+      "scenario": "Sem cadastro: nao pode receber nem enviar"
+    },
+    "Diego": {
+      "address": "0x53507183576438d6565471bc0e28e2c6914E095e",
+      "privateKey": "0x8be475fc77f356660b4838e52aa01cd0d891650c3bdf64f0aa0d600630772f61",
+      "scenario": "Aprovacao revogada (suspenso): precisa de nova aprovacao"
+    },
+    "Elisa": {
+      "address": "0xe11209f0C332EE4B230B12eEE72CFC589E811dDF",
+      "privateKey": "0x49fc67a53b25c4f3238c87bc5f09eae495eb8943493a253a48a36bdc95ca19e8",
+      "scenario": "Aprovada (BR), em periodo de carencia"
+    },
+    "Fabio": {
+      "address": "0x1A310fc84114d1c3aCE07C8866c5fA7b8C8C5d6e",
+      "privateKey": "0xac0315241b7fd1c74cf03769e32ea5703d4a3f3f6da507bb170e78e1e486b800",
+      "scenario": "Aprovado, mas de jurisdicao nao permitida (US)"
+    },
+    "Gabriel": {
+      "address": "0x4E8D544BfBcfe2c6b5a46A830Dac3C374EA460fC",
+      "privateKey": "0x857b3d9b3d99e78fbe2af3643d829cd3c6c319e75df2d809ff6e2a39952ec3f8",
+      "scenario": "Cadastro vencido: precisa refazer a verificacao"
+    },
+    "Gestora": {
+      "address": "0x381b8881E550C895aABd79c1dc61382956EAC9E7",
+      "privateKey": "0x34c2ff09092bbf1ecc8aba7842fd555a390d522a1e8dc5e44c0c23e190859cdc",
+      "scenario": "Gestora: aprova carteiras, muda regras, pausa, emite, publica cotacao e lastro"
+    },
+    "Tesouraria": {
+      "address": "0xeBE96E4572e947ccD5Ad9261F75664D3dAFD350e",
+      "privateKey": "0x04d0b2403f76509de4d6ce5eda877fc1945a88870c22da4cd57c8e5e564afcae",
+      "scenario": "Tesouraria da estrutura: recebe as taxas do mercado secundario"
+    }
+  }
+}
