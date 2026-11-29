@@ -8,6 +8,8 @@ import type { Explanation } from '../lib/reasons';
 import { useApp, useRead } from '../state';
 import { AddressPicker } from '../components/AddressPicker';
 import { ReasonList } from '../components/ReasonList';
+import { RuleGate, splitReasons } from '../components/RuleGate';
+import { Seal } from '../components/Seal';
 import { TxStatus, useTx } from '../components/Tx';
 
 export function Wallet() {
@@ -93,50 +95,84 @@ export function Wallet() {
         {holdings.error != null && !holdings.data && <p className="hint bad">Não foi possível ler os saldos. A rede está acessível?</p>}
       </section>
 
-      <section className="card">
-        <h2>Transferir</h2>
-        <div className="field">
-          <label>Ativo</label>
-          <div className="seg">
-            {TOKENS.map((s) => (
-              <button key={s} className={symbol === s ? 'on' : ''} onClick={() => setSymbol(s)}>
-                {s}
-              </button>
-            ))}
+      <div className="transfer">
+        <section className="card">
+          <h2>Transferir</h2>
+          <div className="field">
+            <label>Ativo</label>
+            <div className="seg">
+              {TOKENS.map((s) => (
+                <button key={s} className={symbol === s ? 'on' : ''} onClick={() => setSymbol(s)}>
+                  {s}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
-        <AddressPicker value={to} onChange={setTo} exclude={me} />
-        <div className="field">
-          <label htmlFor="amount">Quantidade</label>
-          <input id="amount" inputMode="decimal" placeholder="ex.: 100" value={amountText} onChange={(e) => setAmountText(e.target.value)} />
-          {amountText && amount === null && <p className="hint bad">Use números, com vírgula para decimais</p>}
-        </div>
+          <AddressPicker value={to} onChange={setTo} exclude={me} />
+          <div className="field">
+            <label htmlFor="amount">Quantidade</label>
+            <input
+              id="amount"
+              inputMode="decimal"
+              placeholder="ex.: 100"
+              value={amountText}
+              aria-invalid={!!amountText && amount === null}
+              aria-describedby="amount-hint"
+              onChange={(e) => setAmountText(e.target.value)}
+            />
+            {amountText && amount === null && (
+              <p className="hint bad" id="amount-hint">
+                Use números, com vírgula para decimais
+              </p>
+            )}
+          </div>
+          <div className="row">
+            <button className="btn btn-lg" disabled={!ready || tx.busy} onClick={submit}>
+              Enviar {symbol}
+            </button>
+          </div>
+          <TxStatus tx={tx} />
+        </section>
 
-        <div className="precheck" aria-live="polite">
-          {!ready && <p className="muted small">Escolha destino e quantidade para ver se a transferência passa.</p>}
+        <section className="card check" aria-live="polite" aria-label="Verificação no contrato">
+          <div className="check-head">
+            <h2>Verificação no contrato</h2>
+            <span className="small muted">{ready ? `${symbol} · ${persona?.name} → ${labelOf(to)}` : 'aguardando destino e quantidade'}</span>
+          </div>
+          <RuleGate reasons={current?.reasons ?? null} checking={ready && !current} />
+          {!ready && <p className="muted small">Escolha destino e quantidade: cada regra é conferida pelo próprio token antes de você assinar.</p>}
           {ready && !current && <p className="muted small">Consultando as regras do token…</p>}
           {current && current.reasons.length === 0 && (
-            <p className="ok-text">
-              Pode enviar: {persona?.name} → {labelOf(to)} passa em todas as regras de {symbol}.
-            </p>
+            <div className="verdict pass">
+              <Seal verdict="pass" size={72} />
+              <div className="verdict-text">
+                <p className="verdict-title">Pode enviar</p>
+                <p className="verdict-body">
+                  {persona?.name} → {labelOf(to)} passa em todas as regras de {symbol}
+                </p>
+              </div>
+            </div>
           )}
           {current && current.reasons.length > 0 && (
             <>
-              <p className="bad-text">
-                {current.reasons.length === 1 ? 'Esta transferência seria recusada:' : `Esta transferência seria recusada por ${current.reasons.length} motivos:`}
-              </p>
+              <div className="verdict block">
+                <Seal verdict="block" size={72} />
+                <div className="verdict-text">
+                  <p className="verdict-title">
+                    {current.reasons.length === 1 ? 'Esta transferência seria recusada' : `Recusada por ${current.reasons.length} motivos`}
+                  </p>
+                  <p className="verdict-body">
+                    {splitReasons(current.reasons).failed.size > 0
+                      ? 'O contrato reverte a operação; nada sai da carteira'
+                      : 'A operação não passa na rede'}
+                  </p>
+                </div>
+              </div>
               <ReasonList items={current.reasons} />
             </>
           )}
-        </div>
-
-        <div className="row">
-          <button className="btn" disabled={!ready || tx.busy} onClick={submit}>
-            Enviar {symbol}
-          </button>
-        </div>
-        <TxStatus tx={tx} />
-      </section>
+        </section>
+      </div>
 
       {holdings.data?.some((h) => h.lockedUntil > now) && (
         <p className="small muted">

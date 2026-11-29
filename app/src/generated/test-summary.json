@@ -1,6 +1,274 @@
 {
-  "generatedAt": "2026-11-29T01:32:41.725Z",
+  "generatedAt": "2026-11-29T13:00:35.528Z",
   "suites": [
+    {
+      "suite": "MarketInvariantTest",
+      "file": "test/invariant/market/MarketInvariant.t.sol",
+      "passed": 1,
+      "failed": 0,
+      "tests": [
+        {
+          "name": "invariant_I5_finalStatesAndSingleSettlement()",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "suite": "TokenInvariantsTest",
+      "file": "test/invariant/token/TokenInvariants.t.sol",
+      "passed": 1,
+      "failed": 0,
+      "tests": [
+        {
+          "name": "invariant_I1_sumOfBalancesEqualsTotalSupply()",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "suite": "MarketGovernanceTest",
+      "file": "test/unit/market/Governance.t.sol",
+      "passed": 3,
+      "failed": 0,
+      "tests": [
+        {
+          "name": "testHardBounds()",
+          "ok": true
+        },
+        {
+          "name": "testOracleRolesDirectedPairsAgeAndPeek()",
+          "ok": true
+        },
+        {
+          "name": "testScheduleReplaceApplyAndCancel()",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "suite": "MarketTest",
+      "file": "test/unit/market/Market.t.sol",
+      "passed": 8,
+      "failed": 0,
+      "tests": [
+        {
+          "name": "testAllowanceAndSpentBalanceCheckedAtSettlement()",
+          "ok": true
+        },
+        {
+          "name": "testBandEdgesAndRounding()",
+          "ok": true
+        },
+        {
+          "name": "testCancelAndWithdrawAreFinal()",
+          "ok": true
+        },
+        {
+          "name": "testChangedAndStaleQuoteAtAccept()",
+          "ok": true
+        },
+        {
+          "name": "testInclusiveExpiryAndFirstTerminalEvent()",
+          "ok": true
+        },
+        {
+          "name": "testInvalidInputsAndOwnership()",
+          "ok": true
+        },
+        {
+          "name": "testRevocationAfterProposalAndRollbackOnFeeFailure()",
+          "ok": true
+        },
+        {
+          "name": "testWorkedExampleAndCompetingProposal()",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "suite": "SettlementRulesTest",
+      "file": "test/unit/market/SettlementRules.t.sol",
+      "passed": 9,
+      "failed": 0,
+      "tests": [
+        {
+          "name": "testBuyerFromDisallowedJurisdictionCannotPropose()",
+          "ok": true
+        },
+        {
+          "name": "testBuyerOverConcentrationLimitCannotPropose()",
+          "ok": true
+        },
+        {
+          "name": "testConcentrationAtLimitAndOneWeiOver()",
+          "ok": true
+        },
+        {
+          "name": "testNewIssuanceRelocksSellerBeforeAcceptance()",
+          "ok": true
+        },
+        {
+          "name": "testOnlyVerifiedClientsCanPost()",
+          "ok": true
+        },
+        {
+          "name": "testPauseAndSenderStatusRevalidated()",
+          "ok": true
+        },
+        {
+          "name": "testRecipientExpiryAndJurisdictionRevalidated()",
+          "ok": true
+        },
+        {
+          "name": "testSellerCannotOfferMoreThanBalance()",
+          "ok": true
+        },
+        {
+          "name": "testSellerInLockupCannotPost()",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "suite": "GasBenchmarkTest",
+      "file": "test/unit/reserve/GasBenchmark.t.sol",
+      "passed": 9,
+      "failed": 0,
+      "tests": [
+        {
+          "name": "test_gas_attest_halting()",
+          "ok": true
+        },
+        {
+          "name": "test_gas_attest_subsequent()",
+          "ok": true
+        },
+        {
+          "name": "test_gas_checkMint_view()",
+          "ok": true
+        },
+        {
+          "name": "test_gas_checkTransfer_view()",
+          "ok": true
+        },
+        {
+          "name": "test_gas_mint_withReserveCheck()",
+          "ok": true
+        },
+        {
+          "name": "test_gas_transferFrom_restricted()",
+          "ok": true
+        },
+        {
+          "name": "test_gas_transfer_blocked_recipientNotApproved()",
+          "ok": true
+        },
+        {
+          "name": "test_gas_transfer_plainBaseline()",
+          "ok": true
+        },
+        {
+          "name": "test_gas_transfer_restricted()",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "suite": "ReserveAttestorTest",
+      "file": "test/unit/reserve/ReserveAttestor.t.sol",
+      "passed": 22,
+      "failed": 0,
+      "tests": [
+        {
+          "name": "testFuzz_checkMint_matchesFormula(uint256,uint256,uint16)",
+          "ok": true
+        },
+        {
+          "name": "test_attest_historyAndEvent()",
+          "ok": true
+        },
+        {
+          "name": "test_attest_onlyAttestor()",
+          "ok": true
+        },
+        {
+          "name": "test_attest_rejectsInvalidInput()",
+          "ok": true
+        },
+        {
+          "name": "test_constructor_minCoverageBounds()",
+          "ok": true
+        },
+        {
+          "name": "test_constructor_rejectsBadDelayAndAdmin()",
+          "ok": true
+        },
+        {
+          "name": "test_coverageBps_views()",
+          "ok": true
+        },
+        {
+          "name": "test_halt_boundary()",
+          "ok": true
+        },
+        {
+          "name": "test_halt_emitsOnlyOnTransition()",
+          "ok": true
+        },
+        {
+          "name": "test_halt_expiredAttestationAlsoBlocks()",
+          "ok": true
+        },
+        {
+          "name": "test_halt_thenResume()",
+          "ok": true
+        },
+        {
+          "name": "test_minCoverage_bounds()",
+          "ok": true
+        },
+        {
+          "name": "test_minCoverage_cancel()",
+          "ok": true
+        },
+        {
+          "name": "test_minCoverage_onlyRuleManager()",
+          "ok": true
+        },
+        {
+          "name": "test_minCoverage_raiseTightensMint()",
+          "ok": true
+        },
+        {
+          "name": "test_minCoverage_scheduleApply_boundary()",
+          "ok": true
+        },
+        {
+          "name": "test_mint_blockedWithoutAttestation()",
+          "ok": true
+        },
+        {
+          "name": "test_mint_coverageBoundary_100pct()",
+          "ok": true
+        },
+        {
+          "name": "test_mint_coverageBoundary_110pct()",
+          "ok": true
+        },
+        {
+          "name": "test_mint_validUntilBoundary()",
+          "ok": true
+        },
+        {
+          "name": "test_mint_zeroReserveBlocksAnyMint()",
+          "ok": true
+        },
+        {
+          "name": "test_redeem_notBlockedByHalt()",
+          "ok": true
+        }
+      ]
+    },
     {
       "suite": "GovernanceTest",
       "file": "test/unit/token/Governance.t.sol",

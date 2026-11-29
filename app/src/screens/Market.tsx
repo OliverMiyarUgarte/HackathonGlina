@@ -71,6 +71,38 @@ interface PreviewData {
   screenPrice: bigint;
 }
 
+/** The allowed price band as a ruler: floor, screen rate, ceiling and the proposed price. */
+function BandRuler({ min, max, screen, price }: { min: bigint; max: bigint; screen: bigint; price: bigint | null }) {
+  const lo = Number(min) / 1e18;
+  const hi = Number(max) / 1e18;
+  const pad = (hi - lo) * 0.35;
+  const from = lo - pad;
+  const to = hi + pad;
+  const pos = (v: number) => `${Math.min(100, Math.max(0, ((v - from) / (to - from)) * 100))}%`;
+  const p = price && price > 0n ? Number(price) / 1e18 : null;
+  const inside = p !== null && p >= lo && p <= hi;
+  return (
+    <div className="ruler" aria-label="Banda de preço permitida">
+      <div className="ruler-track">
+        <div className="ruler-band" style={{ left: pos(lo), right: `calc(100% - ${pos(hi)})` }} />
+        <div className="ruler-tick screen" style={{ left: pos(Number(screen) / 1e18) }}>
+          <span className="ruler-above mono">tela {fmtPrice(screen)}</span>
+        </div>
+        {p !== null && <div className={`ruler-tick price ${inside ? 'in' : 'out'}`} style={{ left: pos(p) }} />}
+      </div>
+      <div className="ruler-labels mono">
+        <span style={{ left: pos(lo) }}>piso {fmtPrice(min)}</span>
+        <span style={{ left: pos(hi) }}>teto {fmtPrice(max)}</span>
+      </div>
+      {p !== null && (
+        <p className={`small ${inside ? 'good-text' : 'bad-text'}`}>
+          {inside ? `Proposta de ${fmtPrice(price!)} dentro da banda` : `Proposta de ${fmtPrice(price!)} fora da banda: o contrato recusa no aceite`}
+        </p>
+      )}
+    </div>
+  );
+}
+
 export function Market() {
   const { persona, now } = useApp();
   const me = persona?.address;
@@ -540,6 +572,10 @@ export function Market() {
                     </div>
 
                     {preview?.error && <ReasonList items={[preview.error]} compact />}
+
+                    {preview?.data && (
+                      <BandRuler min={preview.data.bandMin} max={preview.data.bandMax} screen={preview.data.screenPrice} price={parsedPrice} />
+                    )}
 
                     {preview?.data && m && (
                       <div className="preview-box">
