@@ -39,3 +39,11 @@ jobs:
           RPC_URL: ${{ secrets.BASE_SEPOLIA_RPC_URL || 'https://sepolia.base.org' }}
           ATTESTOR_PRIVATE_KEY: ${{ secrets.ATTESTOR_PRIVATE_KEY }}
           VALIDITY_HOURS: "24"
+      # Keep the reports so anyone can hash one and compare it with the reportHash stored on-chain.
+      - if: steps.present.outputs.yes == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: reserve-reports-${{ github.run_id }}
+          path: services/attestor/reports/84532/
+          retention-days: 30
+          if-no-files-found: error
