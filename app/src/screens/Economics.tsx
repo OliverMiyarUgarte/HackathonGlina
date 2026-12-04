@@ -347,8 +347,9 @@ export function Economics() {
           <li>
             <strong>A oferta secundária é limitada a quem está saindo</strong>
             <p>
-              Só existe papel à venda quando um cliente atual quer sair antes do prazo. A maior parte do volume novo
-              continua entrando pela emissão primária da estrutura.
+              Todo negócio precisa de um cliente que está saindo. Cada venda no secundário troca uma emissão por um
+              resgate evitado: primárias com secundário + volume secundário = primárias sem secundário. O teste da
+              simulação confere essa soma em 200 trajetórias.
             </p>
           </li>
           <li>
@@ -366,17 +367,18 @@ export function Economics() {
             </p>
           </li>
           <li>
-            <strong>Liquidez de saída torna a entrada mais atraente</strong>
+            <strong>A custódia não diminui</strong>
             <p>
-              Quem sabe que pode sair antes do vencimento sem pagar a penalidade cheia tende a entrar com mais confiança
-              e com tíquetes maiores.
+              Quem entra pelo secundário recebe uma posição que já existia. A custódia no fim do prazo é a mesma nos
+              dois cenários, e quem sai não consome caixa da estrutura.
             </p>
           </li>
           <li>
-            <strong>Saída via secundário preserva a custódia e gera taxa</strong>
+            <strong>O custo é margem, não clientes</strong>
             <p>
-              Em vez de desmontar posição de câmbio e perder ativo sob custódia no resgate, a estrutura mantém o lastro
-              intacto e ainda recolhe a taxa da negociação na tesouraria.
+              A estrutura troca o spread da entrada e a penalidade do resgate pela taxa do secundário, então a receita
+              cai. A gestora ajusta essa taxa pelo painel. Um possível aumento de procura pela liquidez de saída não
+              está modelado e não entra no argumento.
             </p>
           </li>
         </ol>

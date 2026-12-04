@@ -48,13 +48,27 @@ Parâmetros de referência exportados em `demoParams` do pacote `@glina/economia
 | Valor líquido médio por cliente que saiu (tUSD) | 1,059568 | 1,064070 |
 | Receita da estrutura no período (tUSD) | 10,53234 | 7,90010 |
 
-Dos 769 novos clientes, 88 encontraram alguém disposto a sair no mesmo dia e a um preço aceitável. Os outros 681 compraram da estrutura, ou **88,56%** das compras primárias de referência. Nos dois cenários, as 109 pessoas que quiseram sair conseguiram. O secundário evitou 88 resgates e 88 emissões de reposição. A custódia final coincide porque cada novo cliente recebeu uma unidade e cada cliente que saiu entregou uma unidade.
+## Por que o secundário não esvazia a entrada de novos clientes
 
-A receita soma o spread das entradas primárias, as penalidades de resgate e as taxas de negociação. Nesta trajetória, a receita cai mesmo com a nova taxa. O benefício observado está no maior valor médio de saída e nas 88 posições que trocaram de mãos sem desmontar a custódia. O modelo mantém a procura igual para permitir a comparação. Um possível aumento de procura por causa da liquidez exige evidência adicional.
+O argumento não depende de uma semente favorável. Ele vem de três limites que valem para qualquer trajetória:
+
+1. **Só vende quem já está saindo.** Todo negócio no secundário precisa de um cliente que queira sair naquele dia. Por isso o volume secundário nunca passa do número de saídas, e cada negócio troca exatamente uma emissão por um resgate evitado: `primárias com secundário + volume secundário = primárias sem secundário`. A procura não muda; muda só de quem o novo cliente recebe a posição.
+2. **Só compra quem passou pelo cadastro.** O token recusa qualquer destinatário fora do registro de identidade, inclusive no aceite. O secundário não abre uma porta lateral: quem entra por ele passou pela mesma aprovação de quem compra da estrutura.
+3. **A banda impede que o secundário fique muito mais barato.** O preço aceito fica entre `S × (1 − p_max)` e `S × (1 + s_p)`. O desconto máximo para o comprador é o mesmo que o vendedor pagaria de penalidade ao resgatar, então o secundário nunca derruba o preço da entrada primária além disso.
+
+O teste `o secundário só substitui emissão por saída, para qualquer semente e taxa` (em `sim/test/economia.test.ts`) verifica os itens 1 e a custódia em 200 trajetórias com taxas de entrada e saída diferentes: a soma acima fecha sempre, o volume secundário nunca excede as saídas e a custódia final é a mesma nos dois cenários.
+
+### O que isso significa nos números de referência
+
+Dos 769 novos clientes, 88 encontraram alguém disposto a sair no mesmo dia e a um preço aceitável. Os outros 681 compraram da estrutura, ou **88,56%** das compras primárias de referência. Nos dois cenários, as 109 pessoas que quiseram sair conseguiram. O secundário evitou 88 resgates e 88 emissões de reposição, e a custódia final coincide (660 tEUR).
+
+A estrutura não perde clientes nem custódia: perde margem. A receita cai de 10,53 para 7,90 tUSD porque cada negócio secundário troca o spread da entrada e a penalidade do resgate pela taxa de 0,25%. Em troca, 88 saídas deixam de consumir caixa da estrutura, e quem sai recebe em média 1,064070 tUSD em vez de 1,059568. É uma escolha de produto: a estrutura cobra menos por cliente que troca de mãos e não precisa desmontar posição para pagar quem sai. Se a gestora quiser recuperar parte da margem, o parâmetro é a taxa do secundário, que ela altera pelo painel com espera obrigatória.
+
+O que o modelo não afirma: a procura é a mesma nos dois cenários, para que a comparação seja justa. Um aumento de procura por causa da liquidez de saída é plausível, mas não está modelado e não entra no argumento.
 
 ### Quando a oferta de saída cresce
 
-O teste de referência exige que ao menos 80% das compras permaneçam primárias com as sementes 1, 42, 2026 e 84532. Esse limiar pertence ao cenário. Elevando só a probabilidade diária de saída de 0,15% para 1,5%, com semente 42, **361 de 764** compras continuam primárias (47,25%). A banda limita o desconto em cada negócio. O volume que pode substituir a emissão depende de quantos vendedores encontram compradores.
+A proporção primária depende só de quantas saídas encontram comprador. O teste de referência exige ao menos 80% de compras primárias com as sementes 1, 42, 2026 e 84532. Elevando só a probabilidade diária de saída de 0,15% para 1,5%, com semente 42, **361 de 764** compras continuam primárias (47,25%). Mesmo nesse caso a regra 1 vale: as 403 entradas que vieram do secundário correspondem a 403 clientes que saíram sem resgatar, e a custódia não diminui.
 
 ### Reprodução e dependências
 

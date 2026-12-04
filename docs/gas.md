@@ -34,7 +34,7 @@ Compilador: solc 0.8.28, otimizador ligado (200 runs), EVM `cancun`.
 
 As transações bloqueadas da evidência são enviadas com limite fixo de 300.000 de gás (600.000 no aceite do mercado). O recibo cobra só o gás usado até o `revert`.
 
-`createOffer`, `propose` e `accept` (mercado, Task 2) entram nesta tabela quando a Task 2 for integrada: `npm run evidence` gera as linhas M1–M11 automaticamente.
+Os recibos de `createOffer`, `propose` e `accept` no Base Sepolia estão nas linhas M1–M11 de `docs/evidencias.md`, com link para o explorador.
 
 ## 2. `forge test --gas-report` (execução, sem os 21.000 da transação)
 

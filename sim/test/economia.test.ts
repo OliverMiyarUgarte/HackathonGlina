@@ -48,3 +48,16 @@ it("sem entrada ou sem saída, não há negociação", () => {
   expect(noExit.withMarket).toEqual(noExit.withoutMarket)
   expect(() => simulate({ ...demoParams, termDays: 0 }, 42)).toThrow(RangeError)
 })
+
+// Structural bound behind the H5 argument: every secondary trade needs a client who is leaving,
+// so the market can only move existing positions; it never removes demand or custody.
+it("o secundário só substitui emissão por saída, para qualquer semente e taxa", () => {
+  for (let seed = 1; seed <= 200; seed++) {
+    const p = { ...demoParams, dailyEntryRate: 0.002 + (seed % 10) * 0.002, dailyExitRate: 0.0005 + (seed % 7) * 0.002 }
+    const { withoutMarket: a, withMarket: b } = simulate(p, seed)
+    expect(b.primaryPurchases + b.secondaryVolume).toBe(a.primaryPurchases)
+    expect(b.secondaryVolume).toBeLessThanOrEqual(a.exits)
+    expect(b.exits).toBe(a.exits)
+    expect(b.assetsUnderCustody).toBe(a.assetsUnderCustody)
+  }
+})
