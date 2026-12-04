@@ -1,4 +1,6 @@
-# Keeps the Base Sepolia reserve attestations valid (24 h each) while the judges test the demo (05-07/12).
+# Keeps the Base Sepolia reserve attestations valid while the judges test the demo (05-07/12).
+# GitHub runs scheduled jobs late or skips them (observed gaps of 28 h), so each attestation lasts 96 h:
+# one successful run covers the whole judging window even if later runs are skipped.
 # Runs only from the default branch once contracts/deployments/84532.json exists.
 # Secrets (optional): ATTESTOR_PRIVATE_KEY (defaults to the public demo Gestora key), BASE_SEPOLIA_RPC_URL.
 name: Re-attest reserves (Base Sepolia)
@@ -38,7 +40,7 @@ jobs:
         env:
           RPC_URL: ${{ secrets.BASE_SEPOLIA_RPC_URL || 'https://sepolia.base.org' }}
           ATTESTOR_PRIVATE_KEY: ${{ secrets.ATTESTOR_PRIVATE_KEY }}
-          VALIDITY_HOURS: "24"
+          VALIDITY_HOURS: "96"
       # Keep the reports so anyone can hash one and compare it with the reportHash stored on-chain.
       - if: steps.present.outputs.yes == 'true'
         uses: actions/upload-artifact@v4

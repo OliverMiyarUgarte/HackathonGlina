@@ -1,6 +1,6 @@
 # Segurança: papéis, modelo de confiança, análise estática e revisão
 
-Escopo: `contracts/src/` (`IdentityRegistry`, `RestrictedToken`, `ReserveAttestor`). `SecondaryMarket` e `FxOracle` entram nesta revisão quando a Task 2 for integrada (ver o fim do documento).
+Escopo: `contracts/src/` (`IdentityRegistry`, `RestrictedToken`, `ReserveAttestor`). `SecondaryMarket` e `FxOracle` foram incluídos depois da integração do mercado (seção 3, achados 15 a 31).
 Ferramentas: Slither 0.11.6, `slither-check-erc`, e as skills da Trail of Bits `entry-point-analyzer`, `sharp-edges` e `building-secure-contracts:secure-workflow-guide`. Tudo isso é ferramenta de desenvolvimento e não vai na solução.
 
 ## 1. Pontos de entrada que mudam estado (entry-point-analyzer)
@@ -65,13 +65,17 @@ O que muda são **parâmetros**, com limites rígidos e atraso. O código é imu
 
 ## 3. Slither: triagem de todos os achados
 
-Comando: `slither . --filter-paths "lib/|test/|script/"`. **14 achados** (0 high, 0 medium):
+Comando: `slither . --filter-paths "lib/|test/|script/"`, rodado de novo em 04/12/2026 com os cinco contratos. **31 achados**, nenhum exige mudança de código:
 
 | # | Detector | Onde | Classificação | Justificativa / ação |
 |---|---|---|---|---|
 | 1 | `incorrect-equality` | `ReserveAttestor.applyMinCoverage`: `executableAt == 0` | falso positivo | `0` é o marcador de "nada pendente". Não é saldo nem valor que um atacante controle; `block.timestamp + delay` nunca é 0. |
 | 2–13 | `timestamp` (12 ocorrências) | `IdentityRegistry.isVerified`, `ReserveAttestor.attest/checkMint/applyMinCoverage/cancelMinCoverage`, `RestrictedToken.checkTransfer/applyConfig/migrateHolding/_update/_senderReasons/_recipientReasons/_extendLockup` | aceito por design | Carência, validade de cadastro, validade de atestação e atraso de regra **são** prazos de tempo. Na Base, o sequenciador define o timestamp com folga de segundos, irrelevante para prazos de horas ou dias. O atraso de 120 s da demo é o caso mais apertado e continua aceitável. |
 | 14 | `cache-array-length` | `RestrictedToken._setActive` (`_jurisdictions.length` no laço) | informativo, código da Task 1 | No máximo 32 iterações, só na aplicação de regra. **Reportado ao dono da Task 1**, sem edição aqui. |
+| 15–17 | `arbitrary-send-erc20` | `SecondaryMarket.accept`: `safeTransferFrom(o.seller, …)` e `safeTransferFrom(p.buyer, …)` | falso positivo | Só o vendedor da oferta chama `accept` (`NotOfferOwner`). Os fundos do comprador saem conforme a proposta que ele mesmo assinou (preço fixo, quantidade da oferta) e a autorização que ele deu ao mercado. Nenhum terceiro escolhe o `from`. O token ainda revalida as 8 regras nas três transferências. |
+| 18 | `incorrect-equality` | `SecondaryMarket.applyConfig`: `_executableAt == 0` | falso positivo | Mesmo padrão do achado 1: `0` marca "nada pendente". |
+| 19–20 | `unused-return` | `SecondaryMarket.createOffer` e `previewTrade` chamam `oracle.getQuote` | intencional | Em `createOffer` a chamada só serve para reverter se o par não tiver cotação válida. Em `previewTrade` a validade da cotação já é conferida dentro de `getQuote`. |
+| 21–31 | `timestamp` | `FxOracle.getQuote`; `SecondaryMarket` (validade de oferta, proposta, cotação e atraso de configuração) | aceito por design | Mesma justificativa das linhas 2–13: são prazos de horas, e o atraso mínimo de configuração é 120 s. |
 
 `forge lint` aponta também `unsafe-typecast` em `uint64(block.timestamp)`: falso positivo, porque um timestamp em segundos só passa de `2^64` daqui a centenas de bilhões de anos. Os avisos `block-timestamp` do lint são os mesmos das linhas 2–13 acima.
 
@@ -102,8 +106,9 @@ Comando: `slither . --filter-paths "lib/|test/|script/"`. **14 achados** (0 high
 - [x] **Passo 4:** propriedades documentadas e testadas por fuzzing (`docs/invariantes.md`, I1–I4, I8, I9; Foundry invariant testing no lugar de Echidna).
 - [x] **Passo 5:** revisão manual (seção 4): privacidade, front-running, criptografia, oráculo (o do mercado entra com a Task 2).
 
-## 6. Pendências para a integração (Task 2)
+## 6. Integração do mercado (concluída)
 
-- Rodar Slither de novo com `SecondaryMarket` e `FxOracle`.
-- Conferir: reentrância (efeitos antes das interações, `nonReentrant`); `balanceOf(market) == 0` (I6); arredondamento da taxa para cima (`dimensional-analysis`); oráculo vencido no aceite; aceite × retirada de proposta no mesmo bloco (front-running).
-- Acrescentar o `ORACLE` às tabelas das seções 1 e 2.
+- Slither rodado de novo com `SecondaryMarket` e `FxOracle` (seção 3, achados 15 a 31).
+- Reentrância: `accept` usa `nonReentrant` e grava o estado final antes das transferências.
+- O mercado nunca guarda saldo (invariante I6), a taxa é arredondada para cima e a liquidação conserva valor (I7).
+- Cotação vencida no aceite reverte com `QuoteStale`; o aceite revalida as duas carteiras no token.
